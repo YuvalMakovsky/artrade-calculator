@@ -452,10 +452,17 @@ input:disabled {
   align-items: center;
   gap: 10px;
   font-size: 0.9rem;
+  text-align: left;
+}
+
+.rule-row span {
+  flex: 1;
+  text-align: left;
 }
 
 .rule-num-input {
   width: 60px !important;
+  flex-shrink: 0;
   padding: 4px 6px !important;
   text-align: center;
 }
