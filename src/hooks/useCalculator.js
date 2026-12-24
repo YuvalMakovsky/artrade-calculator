@@ -1,11 +1,24 @@
 import { useState, useEffect } from "react";
 import { sanitizeDecimal, formatNumber } from "../utils/math";
 
-const DEFAULT_EQUITY = 6350;
+const DEFAULT_EQUITY = 4845;
 const DEFAULT_RISK = 25;
+const EQUITY_STORAGE_KEY = "artrade_equity_v1";
 
 export function useCalculator() {
-  const [equity, setEquity] = useState(DEFAULT_EQUITY);
+  const [equity, setEquity] = useState(() => {
+    try {
+      const saved = localStorage.getItem(EQUITY_STORAGE_KEY);
+      if (saved !== null && saved !== "") {
+        const parsed = parseFloat(saved);
+        if (Number.isFinite(parsed) && parsed > 0) return parsed;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return DEFAULT_EQUITY;
+  });
+
   const [activeEquity, setActiveEquity] = useState(false);
   const [trigger, setTrigger] = useState("");
   const [stopVal, setStopVal] = useState("");
@@ -18,6 +31,14 @@ export function useCalculator() {
   const [profitTrigger, setProfitTrigger] = useState("");
   const [targetProfit, setTargetProfit] = useState("");
   const [profitShares, setProfitShares] = useState("");
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(EQUITY_STORAGE_KEY, String(equity));
+    } catch {
+      // ignore storage errors
+    }
+  }, [equity]);
 
   const triggerNum = parseFloat(trigger);
   const stopNum = parseFloat(stopVal);
@@ -39,6 +60,15 @@ export function useCalculator() {
       setShares("");
     }
   }, [triggerNum, stopNum, riskNum, validDiff, manualShares]);
+
+  // One-way sync: Main Calculator -> Quick Profit
+  useEffect(() => {
+    setProfitTrigger(trigger);
+  }, [trigger]);
+
+  useEffect(() => {
+    setProfitShares(shares);
+  }, [shares]);
 
   const position =
     Number.isFinite(sharesNum) && Number.isFinite(triggerNum)
@@ -177,7 +207,5 @@ export function useCalculator() {
     handleResetRisk,
     handleClear,
     applyPreset,
-    copyTriggerToProfit: () => setProfitTrigger(trigger),
-    copySharesToProfit: () => setProfitShares(shares),
   };
 }

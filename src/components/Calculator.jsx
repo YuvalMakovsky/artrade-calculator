@@ -160,12 +160,7 @@ export default function Calculator({ calc }) {
       <h3>Quick Profit</h3>
       <div className="grid-4">
         <div className="field">
-          <div className="label-row">
-            <label>Trigger</label>
-            <button className="btn-micro" onClick={calc.copyTriggerToProfit}>
-              Copy
-            </button>
-          </div>
+          <label>Trigger</label>
           <input
             type="text"
             value={calc.profitTrigger}
@@ -185,12 +180,7 @@ export default function Calculator({ calc }) {
         </div>
 
         <div className="field">
-          <div className="label-row">
-            <label>Shares</label>
-            <button className="btn-micro" onClick={calc.copySharesToProfit}>
-              Copy
-            </button>
-          </div>
+          <label>Shares</label>
           <input
             type="text"
             value={calc.profitShares}

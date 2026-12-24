@@ -1,10 +1,16 @@
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    Segoe UI,
+    Roboto,
+    sans-serif;
   background: #f4f6f8;
   color: #1f2937;
 }
@@ -16,12 +22,6 @@ body {
   max-width: 1400px;
   margin: 24px auto;
   padding: 0 20px;
-}
-
-@media (max-width: 900px) {
-  .app-layout {
-    grid-template-columns: 1fr;
-  }
 }
 
 .panel {
@@ -145,10 +145,6 @@ input:disabled {
   transition: opacity 0.15s ease;
 }
 
-.btn:hover {
-  opacity: 0.9;
-}
-
 .btn-primary {
   background: #0d6efd;
   color: #fff;
@@ -180,8 +176,8 @@ input:disabled {
   color: #fff;
   border: none;
   border-radius: 4px;
-  padding: 2px 6px;
-  font-size: 0.7rem;
+  padding: 3px 7px;
+  font-size: 0.72rem;
   cursor: pointer;
 }
 
@@ -197,6 +193,7 @@ input:disabled {
 .tabs {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .tab-signal-dot {
@@ -259,14 +256,10 @@ input:disabled {
   background: rgba(0, 0, 0, 0.25);
   border: none;
   color: #fff;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   border-radius: 4px;
-  padding: 1px 4px;
+  padding: 2px 5px;
   cursor: pointer;
-}
-
-.card-link-btn:hover {
-  background: rgba(0, 0, 0, 0.5);
 }
 
 .card-hot-btn {
@@ -276,26 +269,47 @@ input:disabled {
   background: rgba(0, 0, 0, 0.2);
   border: none;
   border-radius: 4px;
-  font-size: 0.7rem;
-  padding: 1px 4px;
+  font-size: 0.72rem;
+  padding: 2px 5px;
   cursor: pointer;
   opacity: 0.45;
   filter: grayscale(1);
   transition: all 0.15s ease;
 }
 
-.card-hot-btn:hover,
 .card-hot-btn.is-hot {
   opacity: 1;
   filter: grayscale(0);
   background: rgba(249, 115, 22, 0.85);
 }
 
+/* Hover styles ONLY for mouse/desktop devices to prevent sticky hover on mobile */
+@media (hover: hover) {
+  .btn:hover {
+    opacity: 0.9;
+  }
+
+  .card-link-btn:hover {
+    background: rgba(0, 0, 0, 0.5);
+  }
+
+  .card-hot-btn:hover {
+    opacity: 1;
+    filter: grayscale(0);
+    background: rgba(249, 115, 22, 0.85);
+  }
+
+  .generic-square:hover {
+    background: #333333;
+  }
+
+  .ticker-link:hover {
+    text-decoration: underline;
+  }
+}
+
 .generic-square {
   background: #454545;
-}
-.generic-square:hover {
-  background: #333333;
 }
 .lowest-quality {
   background: powderblue;
@@ -338,19 +352,22 @@ input:disabled {
 .chip-with-hot {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
 }
 
 .hot-mini-btn {
   background: #e5e7eb;
   border: none;
   border-radius: 50%;
-  width: 26px;
-  height: 26px;
-  font-size: 0.75rem;
+  width: 28px;
+  height: 28px;
+  font-size: 0.78rem;
   cursor: pointer;
   filter: grayscale(1);
   opacity: 0.55;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .hot-mini-btn.is-hot {
@@ -475,6 +492,8 @@ input:disabled {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 4px;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .signal-badge {
@@ -515,7 +534,7 @@ input:disabled {
 .hot-cards-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .hot-item-card {
@@ -559,14 +578,10 @@ input:disabled {
   background: none;
   border: none;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: #1f2937;
   cursor: pointer;
   padding: 0;
-}
-
-.ticker-link:hover {
-  text-decoration: underline;
 }
 
 .updated-badge {
@@ -592,11 +607,12 @@ input:disabled {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
 }
 
 .status-select {
-  font-size: 0.78rem;
-  padding: 3px 6px;
+  font-size: 0.8rem;
+  padding: 4px 6px;
   border: 1px solid #d1d5db;
   border-radius: 6px;
   background: #fff;
@@ -611,8 +627,8 @@ input:disabled {
 
 .hot-item-prices input,
 .hot-item-note {
-  padding: 5px 8px !important;
-  font-size: 0.82rem !important;
+  padding: 6px 8px !important;
+  font-size: 0.85rem !important;
 }
 
 /* Modal */
@@ -624,14 +640,15 @@ input:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 16px;
 }
 
 .links-modal {
   background: #fff;
   border-radius: 10px;
   padding: 20px 24px;
-  min-width: 320px;
-  max-width: 480px;
+  width: 100%;
+  max-width: 440px;
 }
 
 .modal-grid {
@@ -657,4 +674,103 @@ input:disabled {
 }
 .mt-8 {
   margin-top: 8px;
+}
+
+/* Mobile & Tablet optimization (Galaxy A73 & similar screens) */
+@media (max-width: 900px) {
+  .app-layout {
+    grid-template-columns: 1fr;
+    margin: 10px auto 24px;
+    padding: 0 10px;
+    gap: 14px;
+  }
+
+  .panel {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  input[type="text"],
+  input[type="number"] {
+    font-size: 16px;
+    padding: 10px;
+  }
+
+  .btn {
+    padding: 9px 12px;
+    font-size: 0.88rem;
+  }
+
+  .grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .panel-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tabs {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .tabs .btn {
+    flex: 1;
+    text-align: center;
+    padding: 9px 6px;
+    font-size: 0.82rem;
+  }
+
+  .squares-grid {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 8px;
+  }
+
+  .square {
+    height: 76px;
+    font-size: 0.85rem;
+  }
+
+  .card-hot-btn,
+  .card-link-btn {
+    padding: 4px 6px;
+    font-size: 0.78rem;
+  }
+
+  .hot-item-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .hot-item-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .status-select {
+    flex: 1;
+    padding: 7px 8px;
+    font-size: 0.85rem;
+  }
+
+  .btn-micro {
+    padding: 7px 10px;
+    font-size: 0.8rem;
+  }
+
+  .hot-item-prices {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .hot-item-prices input:last-child {
+    grid-column: span 2;
+  }
+
+  .modal-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
