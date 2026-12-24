@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 
-const RULES_KEY = "artrade_signal_rules_v1";
+const RULES_KEY = "artrade_signal_rules_v2";
 
 export const DEFAULT_RULES = {
-  indexesRule: { enabled: true, minIndexes: 2 },
-  sectorStocksRule: { enabled: true, minStocks: 3 },
-  sectorPlusStocksRule: { enabled: true, minStocks: 2 },
-  tripleConfluenceRule: { enabled: true, minIndexes: 1, minStocks: 1 },
+  minIndexesForMarket: 2,
+  minSectorsForMarket: 3,
+  minStocksForSector: 3,
+  minStocksWithSector: 2,
 };
 
 export function useSignalRules() {
@@ -23,10 +23,10 @@ export function useSignalRules() {
     localStorage.setItem(RULES_KEY, JSON.stringify(rules));
   }, [rules]);
 
-  const updateRule = (ruleKey, patch) => {
+  const updateRule = (key, value) => {
     setRules((prev) => ({
       ...prev,
-      [ruleKey]: { ...prev[ruleKey], ...patch },
+      [key]: Math.max(1, Number(value) || 1),
     }));
   };
 

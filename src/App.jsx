@@ -8,6 +8,7 @@ import { useCalculator } from "./hooks/useCalculator";
 import Calculator from "./components/Calculator";
 import SectorExplorer from "./components/SectorExplorer";
 import HotListTab from "./components/HotListTab";
+import SignalsTab from "./components/SignalsTab";
 import SectorManager from "./components/SectorManager";
 import LinksModal from "./components/LinksModal";
 import "./App.css";
@@ -26,7 +27,7 @@ export default function App() {
   const [modal, setModal] = useState(null);
 
   const carouselRef = useRef(null);
-  const [activeSlide, setActiveSlide] = useState(0); // 0 = Calculator, 1 = Explorer/Hot
+  const [activeSlide, setActiveSlide] = useState(0);
 
   const results = useSectorRelations(etfDB, selectedSymbol);
 
@@ -105,6 +106,14 @@ export default function App() {
                 onClick={() => setActiveTab("hot")}
               >
                 🔥 Hot ({hotItems.length})
+              </button>
+              <button
+                className={`btn ${
+                  activeTab === "signals" ? "btn-success" : "btn-secondary"
+                }`}
+                onClick={() => setActiveTab("signals")}
+              >
+                Signals ({hotAnalysis.signals.length})
                 {hotAnalysis.signals.length > 0 && (
                   <span className="tab-signal-dot" />
                 )}
@@ -115,7 +124,7 @@ export default function App() {
                 }`}
                 onClick={() => setActiveTab("manage")}
               >
-                Manage DB
+                Manage
               </button>
             </div>
             <button
@@ -132,13 +141,18 @@ export default function App() {
               onSave={setEtfDB}
               onReset={handleResetDB}
             />
-          ) : activeTab === "hot" ? (
-            <HotListTab
-              hotItems={hotItems}
+          ) : activeTab === "signals" ? (
+            <SignalsTab
               analysis={hotAnalysis}
               rules={rules}
               onUpdateRule={updateRule}
               onResetRules={resetRules}
+              onExplore={handleSearch}
+            />
+          ) : activeTab === "hot" ? (
+            <HotListTab
+              hotItems={hotItems}
+              analysis={hotAnalysis}
               onToggleHot={toggleHot}
               onUpdateHotItem={updateHotItem}
               onClearHot={clearHotList}

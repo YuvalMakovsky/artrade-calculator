@@ -1,5 +1,4 @@
 import { useState } from "react";
-import RulesSettings from "./RulesSettings";
 
 const STATUS_OPTIONS = [
   { value: "watching", label: "🟡 Watching" },
@@ -130,9 +129,6 @@ function HotItemCard({
 export default function HotListTab({
   hotItems,
   analysis,
-  rules,
-  onUpdateRule,
-  onResetRules,
   onToggleHot,
   onUpdateHotItem,
   onClearHot,
@@ -151,20 +147,10 @@ export default function HotListTab({
     setQuickAdd("");
   };
 
-  const openMultipleInTV = (symbols) => {
-    symbols.forEach((sym) => {
-      window.open(
-        `https://www.tradingview.com/chart/EvRa3Cdl/?symbol=${sym}`,
-        "_blank",
-        "noopener,noreferrer"
-      );
-    });
-  };
-
   return (
     <div className="hot-list-tab">
       <div className="panel-header mb-12">
-        <h3>Swing Watchlist & Signals</h3>
+        <h3>Swing Watchlist</h3>
         {hotItems.length > 0 && (
           <button className="btn btn-danger" onClick={onClearHot}>
             Clear All
@@ -186,54 +172,6 @@ export default function HotListTab({
           + Track
         </button>
       </div>
-
-      {/* Dynamic Signal Rules */}
-      <RulesSettings
-        rules={rules}
-        onUpdateRule={onUpdateRule}
-        onResetRules={onResetRules}
-      />
-
-      {/* Signals Banner */}
-      {analysis.signals.length > 0 ? (
-        <div className="signals-section mb-12">
-          <h4>Recommended Signals ({analysis.signals.length})</h4>
-          {analysis.signals.map((sig) => (
-            <div key={sig.id} className="signal-card">
-              <div className="signal-header">
-                <strong>{sig.title}</strong>
-                <div className="tabs">
-                  <button
-                    className="btn-micro"
-                    onClick={() => openMultipleInTV(sig.items)}
-                    title="Open all charts in TradingView"
-                  >
-                    ↗ Open TV
-                  </button>
-                  <span className="signal-badge">{sig.badge}</span>
-                </div>
-              </div>
-              <p className="signal-reason">{sig.reason}</p>
-              <div className="chip-list">
-                {sig.items.map((item) => (
-                  <button
-                    key={item}
-                    className="chip"
-                    onClick={() => onExplore(item)}
-                  >
-                    {item.toUpperCase()}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="signal-empty mb-12">
-          No active signals. Only items set to <strong>🔥 At Support</strong>{" "}
-          count toward entry signals.
-        </div>
-      )}
 
       {/* Categorized Lists */}
       {[

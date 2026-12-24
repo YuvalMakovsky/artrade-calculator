@@ -8,105 +8,133 @@ export function useHotSignals(etfDB, hotItems, rules) {
 
     // Categorize all tracked items for display
     const hotIndexes = hotItems.filter((item) =>
-      INDEX_SYMBOLS.has(item.symbol)
+      INDEX_SYMBOLS.has(item.symbol),
     );
     const hotSectors = hotItems.filter(
-      (item) => !INDEX_SYMBOLS.has(item.symbol) && etfNamesSet.has(item.symbol)
+      (item) => !INDEX_SYMBOLS.has(item.symbol) && etfNamesSet.has(item.symbol),
     );
     const hotStocks = hotItems.filter((item) => !etfNamesSet.has(item.symbol));
 
     // Only "at_support" items trigger entry signals
-    const activeSymbols = new Set(
-      hotItems
-        .filter((item) => item.status === "at_support")
-        .map((item) => item.symbol)
-    );
+    const activeItems = hotItems.filter((item) => item.status === "at_support");
+    const activeSymbols = new Set(activeItems.map((item) => item.symbol));
 
     const activeIndexes = hotIndexes
       .filter((item) => item.status === "at_support")
       .map((item) => item.symbol);
 
-    const signals = [];
+    const activeSectors = hotSectors
+      .filter((item) => item.status === "at_support")
+      .map((item) => item.symbol);
 
-    // Rule: Market trend (Indexes)
-    if (
-      rules.indexesRule.enabled &&
-      activeIndexes.length >= Number(rules.indexesRule.minIndexes)
-    ) {
-      signals.push({
-        id: "market-indexes",
-        title: "Market Trend (Indexes)",
-        reason: `${activeIndexes.length} indexes at support: ${activeIndexes
-          .map((i) => i.toUpperCase())
-          .join(", ")}`,
-        badge: "STRONG MARKET",
-        items: activeIndexes,
-      });
-    }
+    const activeStocks = hotStocks
+      .filter((item) => item.status === "at_support")
+      .map((item) => item.symbol);
 
-    // Check every sector ETF against sector rules
+    // 1. Build Sector Signals
+    const sectorSignals = [];
     etfDB
       .filter((entry) => !INDEX_SYMBOLS.has(entry.etf))
       .forEach((entry) => {
         const sectorActive = activeSymbols.has(entry.etf);
         const matchingActiveStocks = entry.stocks.filter((s) =>
-          activeSymbols.has(s)
+          activeSymbols.has(s),
         );
 
         const matchStocksOnly =
-          rules.sectorStocksRule.enabled &&
-          matchingActiveStocks.length >=
-            Number(rules.sectorStocksRule.minStocks);
-
+          matchingActiveStocks.length >= Number(rules.minStocksForSector);
         const matchSectorPlusStocks =
-          rules.sectorPlusStocksRule.enabled &&
           sectorActive &&
-          matchingActiveStocks.length >=
-            Number(rules.sectorPlusStocksRule.minStocks);
+          matchingActiveStocks.length >= Number(rules.minStocksWithSector);
 
-        const matchTriple =
-          rules.tripleConfluenceRule.enabled &&
-          activeIndexes.length >=
-            Number(rules.tripleConfluenceRule.minIndexes) &&
-          sectorActive &&
-          matchingActiveStocks.length >=
-            Number(rules.tripleConfluenceRule.minStocks);
-
-        if (matchStocksOnly || matchSectorPlusStocks || matchTriple) {
+        if (matchStocksOnly || matchSectorPlusStocks) {
           const reasons = [];
           if (matchStocksOnly) {
             reasons.push(`${matchingActiveStocks.length} stocks at support`);
           }
           if (matchSectorPlusStocks) {
             reasons.push(
-              `Sector + ${matchingActiveStocks.length} stocks at support`
-            );
-          }
-          if (matchTriple) {
-            reasons.push(
-              `Index (${activeIndexes[0].toUpperCase()}) + Sector + ${
-                matchingActiveStocks.length
-              } stock(s)`
+              `Sector + ${matchingActiveStocks.length} stocks at support`,
             );
           }
 
-          signals.push({
+          sectorSignals.push({
             id: `sector-${entry.etf}`,
-            title: entry.etf.toUpperCase(),
+            level: "sector",
+            target: entry.etf.toUpperCase(),
+            title: `Enter Sector: ${entry.etf.toUpperCase()}`,
             reason: reasons.join(" • "),
-            badge: matchTriple ? "TRIPLE CONFLUENCE" : "RECOMMENDED",
+            badge: "PRIORITY 2 • SECTOR",
             items: [
               ...(sectorActive ? [entry.etf] : []),
               ...matchingActiveStocks,
             ],
+            // Include the sector ETF itself for quick TradingView open
+            openSymbols: Array.from(
+              new Set([entry.etf, ...matchingActiveStocks]),
+            ),
           });
         }
       });
+
+    // 2. Build Market Signal (Top Priority)
+    const indexesTriggered =
+      activeIndexes.length >= Number(rules.minIndexesForMarket);
+    const sectorsTriggered =
+      activeSectors.length >= Number(rules.minSectorsForMarket);
+
+    const marketReasons = [];
+    if (indexesTriggered) {
+      marketReasons.push(
+        `${activeIndexes.length} indexes at support (${activeIndexes
+          .map((i) => i.toUpperCase())
+          .join(", ")})`,
+      );
+    }
+    if (sectorsTriggered) {
+      marketReasons.push(
+        `${activeSectors.length} sectors at support (${activeSectors
+          .map((s) => s.toUpperCase())
+          .join(", ")})`,
+      );
+    }
+
+    const marketSignal =
+      indexesTriggered || sectorsTriggered
+        ? {
+            id: "market-priority",
+            level: "market",
+            target:
+              activeIndexes.length > 0
+                ? activeIndexes.map((i) => i.toUpperCase()).join(" / ")
+                : "SPY / QQQ",
+            title: "Enter Market (Index)",
+            reason: marketReasons.join(" • "),
+            badge: "PRIORITY 1 • MARKET",
+            items: Array.from(new Set([...activeIndexes, ...activeSectors])),
+            openSymbols:
+              activeIndexes.length > 0 ? activeIndexes : ["spy", "qqq"],
+          }
+        : null;
+
+    // Combined prioritized list
+    const signals = [...(marketSignal ? [marketSignal] : []), ...sectorSignals];
+
+    // Primary recommendation (single clear call to action)
+    const primarySignal = signals.length > 0 ? signals[0] : null;
+    const secondarySignals = signals.length > 1 ? signals.slice(1) : [];
 
     return {
       hotIndexes,
       hotSectors,
       hotStocks,
+      activeIndexes,
+      activeSectors,
+      activeStocks,
+      marketSignal,
+      sectorSignals,
+      primarySignal,
+      secondarySignals,
       signals,
     };
   }, [etfDB, hotItems, rules]);
