@@ -774,3 +774,50 @@ input:disabled {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* Mobile Swipe Carousel (Calculator <-> Explorer/Hot) */
+.mobile-carousel-nav {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .mobile-carousel-nav {
+    display: flex;
+    gap: 8px;
+    padding: 10px 10px 0;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #f4f6f8;
+  }
+
+  .mobile-carousel-nav .btn {
+    flex: 1;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
+
+  .app-layout {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    gap: 12px;
+    padding: 10px 10px 24px;
+    margin: 0;
+    scrollbar-width: none; /* Firefox */
+  }
+
+  .app-layout::-webkit-scrollbar {
+    display: none; /* Chrome / Android */
+  }
+
+  .app-layout > .panel {
+    flex: 0 0 calc(100% - 8px);
+    min-width: calc(100% - 8px);
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+}
