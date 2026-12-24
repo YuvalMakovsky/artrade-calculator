@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 
-const RULES_KEY = "artrade_signal_rules_v2";
+const RULES_KEY = "artrade_signal_rules_v3";
 
 export const DEFAULT_RULES = {
   minIndexesForMarket: 2,
   minSectorsForMarket: 3,
+  minSectorsWithIndex: 2,
   minStocksForSector: 3,
   minStocksWithSector: 2,
 };

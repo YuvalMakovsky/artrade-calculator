@@ -22,7 +22,7 @@ export default function RulesSettings({ rules, onUpdateRule, onResetRules }) {
       {isOpen && (
         <div className="rules-list">
           <div className="rule-row">
-            <span>Indexes → Enter Market:</span>
+            <span>Indexes-only</span>
             <input
               type="number"
               min="1"
@@ -36,7 +36,7 @@ export default function RulesSettings({ rules, onUpdateRule, onResetRules }) {
           </div>
 
           <div className="rule-row">
-            <span>Sectors → Enter Market:</span>
+            <span>Sectors-only</span>
             <input
               type="number"
               min="1"
@@ -50,7 +50,21 @@ export default function RulesSettings({ rules, onUpdateRule, onResetRules }) {
           </div>
 
           <div className="rule-row">
-            <span>Stocks in sector → Enter Sector:</span>
+            <span>Sectors+Index</span>
+            <input
+              type="number"
+              min="1"
+              max="15"
+              className="rule-num-input"
+              value={rules.minSectorsWithIndex}
+              onChange={(e) =>
+                onUpdateRule("minSectorsWithIndex", e.target.value)
+              }
+            />
+          </div>
+
+          <div className="rule-row">
+            <span>Same-sector stocks</span>
             <input
               type="number"
               min="1"
@@ -64,7 +78,7 @@ export default function RulesSettings({ rules, onUpdateRule, onResetRules }) {
           </div>
 
           <div className="rule-row">
-            <span>Sector + Stocks → Enter Sector:</span>
+            <span>Same-sector stocks + sector</span>
             <input
               type="number"
               min="1"

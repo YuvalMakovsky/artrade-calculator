@@ -69,7 +69,6 @@ export function useHotSignals(etfDB, hotItems, rules) {
               ...(sectorActive ? [entry.etf] : []),
               ...matchingActiveStocks,
             ],
-            // Include the sector ETF itself for quick TradingView open
             openSymbols: Array.from(
               new Set([entry.etf, ...matchingActiveStocks]),
             ),
@@ -77,30 +76,36 @@ export function useHotSignals(etfDB, hotItems, rules) {
         }
       });
 
-    // 2. Build Market Signal (Top Priority)
+    // 2. Build Market / Index Signal (Top Priority)
     const indexesTriggered =
       activeIndexes.length >= Number(rules.minIndexesForMarket);
     const sectorsTriggered =
       activeSectors.length >= Number(rules.minSectorsForMarket);
+    const sectorsWithIndexTriggered =
+      activeIndexes.length >= 1 &&
+      activeSectors.length >= Number(rules.minSectorsWithIndex);
 
     const marketReasons = [];
     if (indexesTriggered) {
       marketReasons.push(
-        `${activeIndexes.length} indexes at support (${activeIndexes
-          .map((i) => i.toUpperCase())
-          .join(", ")})`,
+        `Indexes-only: ${activeIndexes.map((i) => i.toUpperCase()).join(", ")}`,
       );
     }
     if (sectorsTriggered) {
       marketReasons.push(
-        `${activeSectors.length} sectors at support (${activeSectors
-          .map((s) => s.toUpperCase())
-          .join(", ")})`,
+        `Sectors-only: ${activeSectors.map((s) => s.toUpperCase()).join(", ")}`,
+      );
+    }
+    if (sectorsWithIndexTriggered) {
+      marketReasons.push(
+        `Sectors+Index: ${activeSectors.length} sectors + ${activeIndexes
+          .map((i) => i.toUpperCase())
+          .join(", ")}`,
       );
     }
 
     const marketSignal =
-      indexesTriggered || sectorsTriggered
+      indexesTriggered || sectorsTriggered || sectorsWithIndexTriggered
         ? {
             id: "market-priority",
             level: "market",
@@ -108,9 +113,9 @@ export function useHotSignals(etfDB, hotItems, rules) {
               activeIndexes.length > 0
                 ? activeIndexes.map((i) => i.toUpperCase()).join(" / ")
                 : "SPY / QQQ",
-            title: "Enter Market (Index)",
+            title: "Enter Index",
             reason: marketReasons.join(" • "),
-            badge: "PRIORITY 1 • MARKET",
+            badge: "PRIORITY 1 • INDEX",
             items: Array.from(new Set([...activeIndexes, ...activeSectors])),
             openSymbols:
               activeIndexes.length > 0 ? activeIndexes : ["spy", "qqq"],
@@ -120,7 +125,6 @@ export function useHotSignals(etfDB, hotItems, rules) {
     // Combined prioritized list
     const signals = [...(marketSignal ? [marketSignal] : []), ...sectorSignals];
 
-    // Primary recommendation (single clear call to action)
     const primarySignal = signals.length > 0 ? signals[0] : null;
     const secondarySignals = signals.length > 1 ? signals.slice(1) : [];
 
